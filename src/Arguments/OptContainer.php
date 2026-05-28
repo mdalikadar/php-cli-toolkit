@@ -22,4 +22,8 @@ class OptContainer extends ArgContainer {
         }
         parent::offsetUnset($offset);
     }
+
+    public function getBounds(): array {
+        return $this->bounds;
+    }
 }
