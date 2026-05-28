@@ -108,12 +108,14 @@ class Parser {
                 'default'     => $arg['default'],
             ];
         }
+        $shortFor = array_flip($this->options->getBounds());
         $opts = [];
         foreach ($this->options as $name => $opt) {
             $opts[$name] = [
                 'description' => $opt['description'],
                 'isRequired'  => $opt['isRequired'],
                 'default'     => $opt['default'],
+                'short'       => $shortFor[$name] ?? null,
             ];
         }
         return ['arguments' => $args, 'options' => $opts];
