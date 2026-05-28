@@ -13,6 +13,10 @@ abstract class Command {
 
     abstract public function description(): string;
 
+    public function synopsis(): array {
+        return $this->parser->synopsis();
+    }
+
     abstract public function handle(): int;
 
     protected function setup(): void {}
