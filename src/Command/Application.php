@@ -1,6 +1,10 @@
 <?php
 namespace PhpCliToolkit\Command;
 use PhpCliToolkit\Exceptions\ValidationException;
+use PhpCliToolkit\Output\Text;
+use PhpCliToolkit\Output\Styles\BgColors;
+use PhpCliToolkit\Output\Styles\Colors;
+use PhpCliToolkit\Output\Styles\Formattings;
 class Application {
     private array $commands = [];
 
@@ -41,9 +45,75 @@ class Application {
     }
 
     private function printHelp(): void {
-        echo "{$this->name} v{$this->version}\n\nAvailable commands:\n";
-        foreach ($this->commands as $name => $cmd) {
-            echo "  {$name}\t{$cmd->description()}\n";
+        $esc = static fn(array $codes, string $text): string =>
+            "\033[" . implode(';', $codes) . "m{$text}\033[0m";
+
+        (new Text("  {$this->name}  v{$this->version}"))
+            ->style([Formattings::BOLD, Colors::BRIGHT_WHITE, BgColors::BLUE])
+            ->margin(1, 0, 1, 0, [BgColors::BLUE])
+            ->write();
+
+        echo "\n";
+        echo "  " . $esc([Formattings::BOLD, Colors::BRIGHT_WHITE], "USAGE") . "\n";
+        echo "  " . $esc([Formattings::DIM, Colors::BRIGHT_BLACK], str_repeat('─', 44)) . "\n";
+        echo "    "
+            . $esc([Colors::BRIGHT_CYAN], strtolower($this->name))
+            . $esc([Colors::WHITE], " <command>")
+            . $esc([Formattings::DIM, Colors::BRIGHT_BLACK], " [options] [arguments]")
+            . "\n\n";
+
+        echo "  " . $esc([Formattings::BOLD, Colors::BRIGHT_WHITE], "AVAILABLE COMMANDS") . "\n";
+        echo "  " . $esc([Formattings::DIM, Colors::BRIGHT_BLACK], str_repeat('─', 44)) . "\n";
+
+        if (empty($this->commands)) {
+            echo "    " . $esc([Formattings::DIM, Colors::BRIGHT_BLACK], "No commands registered.") . "\n";
+        } else {
+            $cmdColWidth  = max(array_map('strlen', array_keys($this->commands))) + 3;
+            $flagColWidth = 16;
+            foreach ($this->commands as $cmd) {
+                ['arguments' => $args, 'options' => $opts] = $cmd->synopsis();
+                foreach ($args as $n => $_) {
+                    $flagColWidth = max($flagColWidth, strlen("<$n>") + 2);
+                }
+                foreach ($opts as $n => $o) {
+                    $flagColWidth = max($flagColWidth, strlen(($o['short'] ? "-{$o['short']}, " : "    ") . "--$n") + 2);
+                }
+            }
+
+            foreach ($this->commands as $name => $cmd) {
+                echo "\n    "
+                    . $esc([Formattings::BOLD, Colors::BRIGHT_GREEN], str_pad($name, $cmdColWidth))
+                    . $esc([Colors::WHITE], $cmd->description())
+                    . "\n";
+
+                ['arguments' => $args, 'options' => $opts] = $cmd->synopsis();
+
+                foreach ($args as $argName => $arg) {
+                    $label = "<{$argName}>";
+                    $req   = $arg['isRequired']
+                        ? '  ' . $esc([Colors::BRIGHT_YELLOW], '[required]')
+                        : '';
+                    echo "      "
+                        . $esc([Formattings::DIM, Colors::BRIGHT_WHITE], str_pad($label, $flagColWidth))
+                        . $esc([Formattings::DIM, Colors::WHITE], $arg['description'] ?? '')
+                        . $req . "\n";
+                }
+
+                foreach ($opts as $optName => $opt) {
+                    $flag = ($opt['short'] ? "-{$opt['short']}, " : "    ") . "--{$optName}";
+                    echo "      "
+                        . $esc([Colors::CYAN], str_pad($flag, $flagColWidth))
+                        . $esc([Formattings::DIM, Colors::WHITE], $opt['description'] ?? '')
+                        . "\n";
+                }
+            }
+            echo "\n";
         }
+
+        echo "\n  "
+            . $esc([Formattings::DIM, Colors::BRIGHT_BLACK], "Run ")
+            . $esc([Formattings::ITALIC, Colors::BRIGHT_CYAN], strtolower($this->name) . " help")
+            . $esc([Formattings::DIM, Colors::BRIGHT_BLACK], " to display this screen.")
+            . "\n\n";
     }
 }
