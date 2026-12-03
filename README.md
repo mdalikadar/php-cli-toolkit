@@ -2,6 +2,18 @@
 
 A zero-dependency PHP library for building command-line applications. Covers argument parsing, styled output, interactive prompts, tables, and progress bars.
 
+![Demo of the help screen and a table](art/demo.svg)
+
+## Features
+
+- **Zero runtime dependencies**
+- **Commands**: multi-command apps with a generated help screen
+- **Argument parsing**: arguments, long and short options, validation
+- **Styled output**: ANSI colors, formatting, padding and margin
+- **Tables and grids**: ASCII tables and multi-column layouts
+- **Progress bar**: in-place updates with ETA
+- **Prompts**: ask, confirm, secret and select
+
 **Requires PHP 8.1+**
 
 ## Installation
@@ -9,6 +21,72 @@ A zero-dependency PHP library for building command-line applications. Covers arg
 ```bash
 composer require mdalikadar/php-cli-toolkit
 ```
+
+## Quick start
+
+Save this as `cli.php`:
+
+```php
+<?php
+require __DIR__ . '/vendor/autoload.php';
+
+use PhpCliToolkit\Command\Application;
+use PhpCliToolkit\Command\Command;
+use PhpCliToolkit\Output\Text;
+use PhpCliToolkit\Output\Styles\Colors;
+
+class GreetCommand extends Command {
+    public function name(): string { return 'greet'; }
+    public function description(): string { return 'Greet a user by name'; }
+
+    protected function setup(): void {
+        $this->parser->registerArg('name', 'Name to greet', isRequired: true);
+        $this->parser->registerOption('shout|s', 'Uppercase the output');
+    }
+
+    public function handle(): int {
+        $message = "Hello, {$this->parser->getArg('name')}!";
+
+        if ($this->parser->hasOption('shout')) {
+            $message = strtoupper($message);
+        }
+
+        (new Text($message))->style([Colors::GREEN])->write();
+        return 0;
+    }
+}
+
+(new Application('my-tool', '1.0.0'))->register(new GreetCommand())->run();
+```
+
+Run it:
+
+```bash
+php cli.php greet Alice           # Hello, Alice!
+php cli.php greet Alice --shout   # HELLO, ALICE!
+php cli.php help
+```
+
+To see every component in action, clone the repository and run:
+
+```bash
+composer install
+php example.php help
+```
+
+## Contents
+
+- [Argument parsing](#argument-parsing)
+- [Commands and application](#commands-and-application)
+- [Styled text output](#styled-text-output)
+- [Table](#table)
+- [Grid](#grid)
+- [Progress bar](#progress-bar)
+- [Interactive prompts](#interactive-prompts)
+- [Error handling](#error-handling)
+- [Running tests](#running-tests)
+- [Contributing](#contributing)
+- [License](#license)
 
 ---
 
@@ -406,3 +484,15 @@ try {
 composer install
 ./vendor/bin/phpunit
 ```
+
+---
+
+## Contributing
+
+Bug reports and pull requests are welcome. Please [open an issue](https://github.com/mdalikadar/php-cli-toolkit/issues) first for larger changes.
+
+If this library helps you, consider giving it a star.
+
+## License
+
+[MIT](LICENSE)
