@@ -198,7 +198,7 @@ class Text {
     public function write() : void {
         $this->apply_spaces();
         foreach($this->lines as $line) {
-            fwrite(STDOUT, $line."\n");
+            echo $line."\n";
         }
     }
 }

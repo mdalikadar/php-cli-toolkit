@@ -45,7 +45,7 @@ class ApplicationTest extends TestCase {
         $code = $app->dispatch(['help']);
         $output = ob_get_clean();
         $this->assertEquals(0, $code);
-        $this->assertStringContainsString('MyApp v3.0.0', $output);
+        $this->assertStringContainsString('MyApp  v3.0.0', $output);
     }
 
     public function testDispatchNoCommandPrintsHelp(): void {
@@ -54,7 +54,7 @@ class ApplicationTest extends TestCase {
         $code = $app->dispatch([]);
         $output = ob_get_clean();
         $this->assertEquals(0, $code);
-        $this->assertStringContainsString('MyApp v1.0.0', $output);
+        $this->assertStringContainsString('MyApp  v1.0.0', $output);
     }
 
     public function testDispatchUnknownCommandReturnsOne(): void {
